@@ -20,7 +20,10 @@ packages/ui/
 ├── jest.setup.cjs
 ├── vite.config.ts          # вспомогательный (опционально)
 ├── __tests__/
+│   ├── BarChart.test.tsx
 │   ├── Button.test.tsx
+│   ├── Card.test.tsx
+│   ├── HabitCard.test.tsx
 │   └── ProgressBar.test.tsx
 └── src/
     ├── index.ts            # публичный API библиотеки
@@ -45,7 +48,10 @@ packages/app/
 ├── vite.config.ts
 ├── eslint.config.js
 ├── jest.config.cjs
+├── jest.setup.cjs
 ├── index.html
+├── __tests__/
+│   └── MainUseCase.test.tsx
 └── src/
     ├── main.tsx
     ├── App.tsx
@@ -147,4 +153,4 @@ import type { Habit } from '@habit-tracker/ui'
 | `npm run build` | Проверка типов UI, затем build app |
 | `npm run lint` | ESLint во всех workspaces |
 | `npm run test` | Jest во всех workspaces |
-| `npm run test:coverage` | Coverage (в UI порог ≥70% для ProgressBar) |
+| `npm run test:coverage` | Coverage (в UI порог ≥90% по всем столбцам) |

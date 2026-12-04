@@ -8,7 +8,9 @@ export function Button({
   variant = 'primary',
   disabled = false,
   type = 'button',
-  className = ''
+  className = '',
+  'aria-pressed': ariaPressed,
+  title
 }: ButtonProps) {
   const classNames = [
     styles.button,
@@ -23,6 +25,8 @@ export function Button({
       className={classNames}
       onClick={onClick}
       disabled={disabled}
+      aria-pressed={ariaPressed}
+      title={title}
     >
       {children}
     </button>

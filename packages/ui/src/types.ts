@@ -9,6 +9,8 @@ export interface ButtonProps {
   disabled?: boolean
   type?: 'button' | 'submit' | 'reset'
   className?: string
+  'aria-pressed'?: boolean
+  title?: string
 }
 
 export interface CardProps {
@@ -30,9 +32,11 @@ export interface Habit {
   completedToday: boolean
   streak: number
   progress: number
+  completedDates?: string[]
 }
 
 export interface HabitCardProps {
   habit: Habit
   onToggle: (id: string) => void
+  extraActions?: ReactNode
 }

@@ -9,6 +9,7 @@ import {
 
 import {
   createHabitId,
+  getTodayDateKey,
   loadHabits,
   saveHabits
 } from '../storage/habitsStorage'
@@ -19,7 +20,7 @@ import type { ReactNode } from 'react'
 interface HabitsContextValue {
   habits: Habit[]
   toggleHabit: (id: string) => void
-  addHabit: (name: string) => void
+  addHabit: (name: string) => boolean
   removeHabit: (id: string) => void
   getHabitById: (id: string) => Habit | undefined
 }
@@ -38,6 +39,8 @@ export function HabitsProvider({ children }: HabitsProviderProps) {
   }, [habits])
 
   const toggleHabit = useCallback((id: string) => {
+    const todayKey = getTodayDateKey()
+
     setHabits((prev) =>
       prev.map((habit) => {
         if (habit.id !== id) {
@@ -45,10 +48,17 @@ export function HabitsProvider({ children }: HabitsProviderProps) {
         }
 
         const completedToday = !habit.completedToday
+        const existingDates = habit.completedDates ?? []
+        const completedDates = completedToday
+          ? (existingDates.includes(todayKey)
+            ? existingDates
+            : [...existingDates, todayKey])
+          : existingDates.filter((date) => date !== todayKey)
 
         return {
           ...habit,
           completedToday,
+          completedDates,
           streak: completedToday
             ? habit.streak + 1
             : Math.max(0, habit.streak - 1),
@@ -60,11 +70,11 @@ export function HabitsProvider({ children }: HabitsProviderProps) {
     )
   }, [])
 
-  const addHabit = useCallback((name: string) => {
+  const addHabit = useCallback((name: string): boolean => {
     const trimmed = name.trim()
 
     if (!trimmed) {
-      return
+      return false
     }
 
     const newHabit: Habit = {
@@ -72,10 +82,13 @@ export function HabitsProvider({ children }: HabitsProviderProps) {
       name: trimmed,
       completedToday: false,
       streak: 0,
-      progress: 0
+      progress: 0,
+      completedDates: []
     }
 
     setHabits((prev) => [...prev, newHabit])
+
+    return true
   }, [])
 
   const removeHabit = useCallback((id: string) => {

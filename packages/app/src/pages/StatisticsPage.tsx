@@ -36,16 +36,12 @@ export function StatisticsPage() {
 
   return (
     <div>
-      <h1 className="page-title">Статистика</h1>
+      <div className="page-intro">
+        <h1 className="page-title">Статистика</h1>
+        <p className="page-subtitle">Сводка выполнения и динамика серий</p>
+      </div>
 
-      <div
-        style={{
-          display: 'grid',
-          gap: '1rem',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-          marginBottom: '1.5rem'
-        }}
-      >
+      <div className="stats-grid">
         <Card title="Сегодня">
           <ProgressBar
             value={totalHabits > 0
@@ -53,26 +49,24 @@ export function StatisticsPage() {
               : 0}
             label="Выполнено сегодня"
           />
-          <p style={{ marginTop: '0.75rem', color: '#6b7280', fontSize: '0.875rem' }}>
+          <p className="summary-note">
             {completedToday} из {totalHabits} привычек
           </p>
         </Card>
 
         <Card title="Средний прогресс">
           <ProgressBar value={avgProgress} label="По всем привычкам" />
-          <p style={{ marginTop: '0.75rem', color: '#6b7280', fontSize: '0.875rem' }}>
+          <p className="summary-note">
             Всего привычек: {totalHabits}
           </p>
         </Card>
 
         <Card title="Серии">
-          <p style={{ margin: '0 0 0.5rem', fontSize: '1.75rem', fontWeight: 700 }}>
-            {maxStreak}
-            <span style={{ fontSize: '0.875rem', fontWeight: 500, color: '#6b7280', marginLeft: '0.35rem' }}>
-              дней макс.
-            </span>
+          <p className="stat-figure">
+            <span className="stat-number">{maxStreak}</span>
+            <span className="stat-unit">дней макс.</span>
           </p>
-          <p style={{ margin: 0, color: '#6b7280', fontSize: '0.875rem' }}>
+          <p className="summary-note">
             Сумма серий: {totalStreak} дней
           </p>
         </Card>
@@ -80,18 +74,12 @@ export function StatisticsPage() {
 
       {totalHabits === 0 ? (
         <Card>
-          <p style={{ margin: 0, color: '#6b7280', textAlign: 'center' }}>
+          <p className="empty-note">
             Добавьте привычки, чтобы увидеть статистику и графики.
           </p>
         </Card>
       ) : (
-        <div
-          style={{
-            display: 'grid',
-            gap: '1rem',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))'
-          }}
-        >
+        <div className="charts-grid">
           <Card>
             <BarChart
               title="Прогресс по привычкам"

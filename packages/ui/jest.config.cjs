@@ -8,16 +8,16 @@ module.exports = {
   },
   setupFilesAfterEnv: ['<rootDir>/jest.setup.cjs'],
   collectCoverageFrom: [
-    'src/components/ProgressBar/**/*.{ts,tsx}',
-    'src/components/Button/**/*.{ts,tsx}',
+    'src/components/**/*.{ts,tsx}',
+    '!src/components/**/index.ts',
     '!src/**/*.d.ts'
   ],
   coverageThreshold: {
-    './src/components/ProgressBar/ProgressBar.tsx': {
-      branches: 70,
-      functions: 70,
-      lines: 70,
-      statements: 70
+    global: {
+      branches: 90,
+      functions: 90,
+      lines: 90,
+      statements: 90
     }
   },
   transform: {
