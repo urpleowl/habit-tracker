@@ -11,18 +11,20 @@ import {
   createHabitId,
   getTodayDateKey,
   loadHabits,
+  parseImportedHabits,
   saveHabits
 } from '../storage/habitsStorage'
 
-import type { Habit } from '@habit-tracker/ui'
+import type { Habit, HabitCategory } from '@habit-tracker/ui'
 import type { ReactNode } from 'react'
 
 interface HabitsContextValue {
   habits: Habit[]
   toggleHabit: (id: string) => void
-  addHabit: (name: string) => boolean
+  addHabit: (name: string, category?: HabitCategory) => boolean
   removeHabit: (id: string) => void
   getHabitById: (id: string) => Habit | undefined
+  importHabits: (rawJson: string) => { ok: boolean; count: number }
 }
 
 const HabitsContext = createContext<HabitsContextValue | null>(null)
@@ -70,7 +72,7 @@ export function HabitsProvider({ children }: HabitsProviderProps) {
     )
   }, [])
 
-  const addHabit = useCallback((name: string): boolean => {
+  const addHabit = useCallback((name: string, category?: HabitCategory): boolean => {
     const trimmed = name.trim()
 
     if (!trimmed) {
@@ -83,7 +85,8 @@ export function HabitsProvider({ children }: HabitsProviderProps) {
       completedToday: false,
       streak: 0,
       progress: 0,
-      completedDates: []
+      completedDates: [],
+      ...(category ? { category } : {})
     }
 
     setHabits((prev) => [...prev, newHabit])
@@ -100,15 +103,28 @@ export function HabitsProvider({ children }: HabitsProviderProps) {
     [habits]
   )
 
+  const importHabits = useCallback((rawJson: string): { ok: boolean; count: number } => {
+    const parsed = parseImportedHabits(rawJson)
+
+    if (!parsed) {
+      return { ok: false, count: 0 }
+    }
+
+    setHabits(parsed)
+
+    return { ok: true, count: parsed.length }
+  }, [])
+
   const value = useMemo(
     () => ({
       habits,
       toggleHabit,
       addHabit,
       removeHabit,
-      getHabitById
+      getHabitById,
+      importHabits
     }),
-    [habits, toggleHabit, addHabit, removeHabit, getHabitById]
+    [habits, toggleHabit, addHabit, removeHabit, getHabitById, importHabits]
   )
 
   return (

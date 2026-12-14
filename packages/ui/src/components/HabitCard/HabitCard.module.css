@@ -34,6 +34,22 @@
   color: var(--text-primary, #2b2520);
 }
 
+.categoryRow {
+  margin-top: -0.45rem;
+}
+
+.category {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  background-color: var(--surface-muted, #efe8dc);
+  border: 1px solid var(--border-soft, #e4dbce);
+  color: var(--text-secondary, #6e645b);
+  font-size: 0.7rem;
+  font-weight: 500;
+}
+
 .streak {
   display: inline-flex;
   align-items: center;

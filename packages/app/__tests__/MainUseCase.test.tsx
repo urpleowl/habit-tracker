@@ -177,4 +177,41 @@ describe('Habit Tracker MVP Main Use Case', () => {
     renderApp(['/'])
     expect(screen.getByText('1 из 1 привычек выполнено')).toBeInTheDocument()
   })
+
+  it('filters habits by search query, category, and status on Habits page', () => {
+    renderApp(['/habits'])
+
+    fireEvent.change(screen.getByLabelText('Фильтр по категории'), {
+      target: { value: 'study' }
+    })
+
+    expect(screen.getByText('Чтение 30 минут')).toBeInTheDocument()
+    expect(screen.queryByText('Зарядка утром')).not.toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText('Фильтр по категории'), {
+      target: { value: 'all' }
+    })
+
+    const statusGroup = screen.getByRole('group', { name: 'Фильтр по статусу' })
+
+    fireEvent.click(within(statusGroup).getByRole('button', { name: 'Выполнено' }))
+
+    expect(screen.getByText('Чтение 30 минут')).toBeInTheDocument()
+    expect(screen.queryByText('Пить воду')).not.toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText('Поиск привычек'), {
+      target: { value: 'несуществующая' }
+    })
+
+    expect(screen.getByText('По выбранным фильтрам привычки не найдены.')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Сбросить фильтры' }))
+    expect(screen.getByText('Зарядка утром')).toBeInTheDocument()
+  })
+
+  it('renders 28-day activity heatmap on Statistics page', () => {
+    renderApp(['/statistics'])
+
+    expect(screen.getByRole('heading', { name: 'Тепловая карта активности (28 дней)' })).toBeInTheDocument()
+    expect(screen.getAllByRole('gridcell')).toHaveLength(28)
+  })
 })

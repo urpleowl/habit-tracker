@@ -1,4 +1,4 @@
-import { Button, Card, ProgressBar } from '@habit-tracker/ui'
+import { ActivityHeatmap, Button, Card, HABIT_CATEGORY_LABELS, ProgressBar } from '@habit-tracker/ui'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 
@@ -39,7 +39,24 @@ export function HabitDetailPage() {
 
   const todayKey = getTodayDateKey()
   const lastSevenDays = getLastNDaysKeys(7)
+  const last28Days = getLastNDaysKeys(28)
   const completedDates = habit.completedDates ?? []
+
+  const heatmapItems = last28Days.map((dateKey) => {
+    const isToday = dateKey === todayKey
+    const isDone = isToday
+      ? habit.completedToday
+      : completedDates.includes(dateKey)
+
+    return {
+      date: dateKey,
+      count: isDone ? 1 : 0,
+      max: 1,
+      label: `${formatShortDate(dateKey)}: ${isDone ? 'выполнено' : 'пропущено'}`
+    }
+  })
+
+  const completedLast28 = heatmapItems.filter((item) => item.count > 0).length
 
   const handleToggle = () => {
     toggleHabit(habit.id)
@@ -73,6 +90,11 @@ export function HabitDetailPage() {
 
       <Card title="Детали привычки">
         <div className="detail-meta">
+          {habit.category && (
+            <span className="detail-pill">
+              Категория: <strong>{HABIT_CATEGORY_LABELS[habit.category]}</strong>
+            </span>
+          )}
           <span className="detail-pill">
             Серия: <strong>{habit.streak} дн.</strong>
           </span>
@@ -126,6 +148,16 @@ export function HabitDetailPage() {
               )
             })}
           </div>
+        </Card>
+      </div>
+
+      <div className="detail-section">
+        <Card>
+          <ActivityHeatmap
+            title="Календарь активности за 28 дней"
+            subtitle={`Выполнено ${completedLast28} из 28 дней`}
+            items={heatmapItems}
+          />
         </Card>
       </div>
     </div>

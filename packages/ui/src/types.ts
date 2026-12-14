@@ -26,6 +26,21 @@ export interface ProgressBarProps {
   className?: string
 }
 
+export type HabitCategory =
+  | 'health'
+  | 'study'
+  | 'productivity'
+  | 'mindfulness'
+  | 'other'
+
+export const HABIT_CATEGORY_LABELS: Record<HabitCategory, string> = {
+  health: 'Здоровье',
+  study: 'Обучение',
+  productivity: 'Продуктивность',
+  mindfulness: 'Осознанность',
+  other: 'Другое'
+}
+
 export interface Habit {
   id: string
   name: string
@@ -33,6 +48,22 @@ export interface Habit {
   streak: number
   progress: number
   completedDates?: string[]
+  category?: HabitCategory
+}
+
+export interface HeatmapDay {
+  date: string
+  count: number
+  max?: number
+  label?: string
+}
+
+export interface ActivityHeatmapProps {
+  items: HeatmapDay[]
+  title?: string
+  subtitle?: string
+  className?: string
+  emptyMessage?: string
 }
 
 export interface HabitCardProps {

@@ -1,6 +1,18 @@
-import type { Habit } from '@habit-tracker/ui'
+import type { Habit, HabitCategory } from '@habit-tracker/ui'
 
 const STORAGE_KEY = 'habit-tracker-habits'
+
+const VALID_CATEGORIES = new Set<HabitCategory>([
+  'health',
+  'study',
+  'productivity',
+  'mindfulness',
+  'other'
+])
+
+function isHabitCategory(value: unknown): value is HabitCategory {
+  return typeof value === 'string' && VALID_CATEGORIES.has(value as HabitCategory)
+}
 
 function formatDateKey(date: Date): string {
   const year = date.getFullYear()
@@ -32,32 +44,46 @@ export function getLastNDaysKeys(days: number, from: Date = new Date()): string[
 }
 
 export function createDefaultHabits(): Habit[] {
-  const lastSevenDays = getLastNDaysKeys(7)
+  const last28Days = getLastNDaysKeys(28)
+  const lastSevenDays = last28Days.slice(-7)
+  const earlier21Days = last28Days.slice(0, 21)
 
   return [
     {
       id: '1',
       name: 'Зарядка утром',
+      category: 'health',
       completedToday: false,
       streak: 5,
       progress: 70,
-      completedDates: lastSevenDays.slice(1, 6)
+      completedDates: [
+        ...earlier21Days.filter((_, idx) => idx % 3 !== 0),
+        ...lastSevenDays.slice(1, 6)
+      ]
     },
     {
       id: '2',
       name: 'Чтение 30 минут',
+      category: 'study',
       completedToday: true,
       streak: 12,
       progress: 85,
-      completedDates: lastSevenDays.slice(0, 7)
+      completedDates: [
+        ...earlier21Days.filter((_, idx) => idx % 4 !== 1),
+        ...lastSevenDays.slice(0, 7)
+      ]
     },
     {
       id: '3',
       name: 'Пить воду',
+      category: 'health',
       completedToday: false,
       streak: 3,
       progress: 40,
-      completedDates: lastSevenDays.slice(3, 6)
+      completedDates: [
+        ...earlier21Days.filter((_, idx) => idx % 2 === 0),
+        ...lastSevenDays.slice(3, 6)
+      ]
     }
   ]
 }
@@ -85,6 +111,8 @@ export function normalizeHabit(item: unknown, todayKey: string): Habit | null {
     return null
   }
 
+  const category = isHabitCategory(item.category) ? item.category : undefined
+
   if ('completedDates' in item && Array.isArray(item.completedDates)) {
     const validDates = item.completedDates.filter(
       (entry): entry is string => typeof entry === 'string'
@@ -97,7 +125,8 @@ export function normalizeHabit(item: unknown, todayKey: string): Habit | null {
       streak,
       progress,
       completedDates,
-      completedToday: completedDates.includes(todayKey)
+      completedToday: completedDates.includes(todayKey),
+      ...(category ? { category } : {})
     }
   }
 
@@ -109,7 +138,35 @@ export function normalizeHabit(item: unknown, todayKey: string): Habit | null {
     streak,
     progress,
     completedDates,
-    completedToday
+    completedToday,
+    ...(category ? { category } : {})
+  }
+}
+
+export function exportHabitsToJson(habits: Habit[]): string {
+  return JSON.stringify(habits, null, 2)
+}
+
+export function parseImportedHabits(rawJson: string): Habit[] | null {
+  try {
+    const parsed: unknown = JSON.parse(rawJson)
+
+    if (!Array.isArray(parsed)) {
+      return null
+    }
+
+    const todayKey = getTodayDateKey()
+    const normalized = parsed
+      .map((item) => normalizeHabit(item, todayKey))
+      .filter((item): item is Habit => item !== null)
+
+    if (parsed.length > 0 && normalized.length === 0) {
+      return null
+    }
+
+    return normalized
+  } catch {
+    return null
   }
 }
 
